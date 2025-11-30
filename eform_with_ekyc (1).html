@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>E-Form Demo có eKYC</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+        }
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+            display: block;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+        #camera {
+            width: 100%;
+            display: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h2>E-Form Demo + eKYC (FPT)</h2>
+
+    <form id="eform">
+        <label>Họ và tên</label>
+        <input type="text" id="fullname" required />
+
+        <label>Upload hình ảnh căn cước công dân</label>
+        <input type="file" id="cccd" accept="image/*" required />
+
+        <label>Địa chỉ nhận hàng</label>
+        <input type="text" id="address" required />
+
+        <label>Địa chỉ email</label>
+        <input type="email" id="email" required />
+
+        <button type="button" id="ekycBtn">Bắt đầu eKYC</button>
+
+        <video id="camera" autoplay></video>
+    </form>
+
+    <script>
+        const ekycBtn = document.getElementById("ekycBtn");
+        const camera = document.getElementById("camera");
+
+        ekycBtn.onclick = async () => {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            camera.style.display = "block";
+            camera.srcObject = stream;
+        };
+            async function callFptEkyc(imageBlob1, imageBlob2) {
+            const formData = new FormData();
+            formData.append('file[]', imageBlob1, 'face1.jpg');
+            formData.append('file[]', imageBlob2, 'face2.jpg');
+
+            const response = await fetch('https://api.fpt.ai/dmp/checkface/v1', {
+                method: 'POST',
+                headers: { 'api_key': 'j8jrh3tznkpLzJf1vRF9yuSw7JxWHImO' },
+                body: formData
+            });
+            return response.json();
+        }
+
+        ekycBtn.onclick = async () => {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            camera.style.display = "block";
+            camera.srcObject = stream;
+
+            setTimeout(async () => {
+                const canvas = document.createElement("canvas");
+                canvas.width = camera.videoWidth;
+                canvas.height = camera.videoHeight;
+                canvas.getContext("2d").drawImage(camera, 0, 0);
+                canvas.toBlob(async (blob) => {
+                    const result = await callFptEkyc(blob, blob);
+                    console.log(result);
+                    alert("Kết quả eKYC: " + JSON.stringify(result));
+                });
+            }, 2000);
+        };
+    </script>
+</body>
+</html>
